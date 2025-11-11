@@ -10,7 +10,7 @@ export const saveMeal = async (
 ): Promise<ActionResponse<MealI>> => {
   try {
     const res = await fetch(`${API_URL}/Food`, {
-      method: "PUT",
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
@@ -28,7 +28,7 @@ export const updateMeal = async (
 ): Promise<ActionResponse<MealI>> => {
   try {
     const res = await fetch(`${API_URL}/Food/${id}`, {
-      method: "POST",
+      method: "PUT",
       headers: {
         "Content-Type": "application/json",
       },

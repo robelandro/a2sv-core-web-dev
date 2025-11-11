@@ -1,14 +1,13 @@
 import type React from "react";
 import type { Metadata } from "next";
 import "./globals.css";
-import { Source_Code_Pro } from "next/font/google";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { Roboto } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 
-const sourceCodePro = Source_Code_Pro({
+const roboto = Roboto({
   subsets: ["latin"],
-  weight: ["400", "500", "700"], // choose weights you need
-  variable: "--font-source-code-pro",
+  weight: ["400", "500", "700"],
+  variable: "--font-roboto",
 });
 
 export const metadata: Metadata = {
@@ -22,10 +21,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${sourceCodePro.className} antialiased`}>
+      <body className={`${roboto.className} antialiased`}>
         <main>
-          <Toaster position="top-right" />
-          <NuqsAdapter>{children}</NuqsAdapter>
+          <Toaster offset={{ top: 50 }} position="top-right" />
+          {children}
         </main>
       </body>
     </html>

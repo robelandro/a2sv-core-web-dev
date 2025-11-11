@@ -25,44 +25,89 @@ import { MealI } from "@/interfaces/meal";
 import { saveMeal, updateMeal } from "@/services/meal.api";
 import { mealSchema, MealSchemaT } from "@/validations/meal";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { DialogProps } from "@radix-ui/react-dialog";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
-interface SaveMealProps extends DialogProps {
+interface SaveMealProps {
   oldMeal?: MealI;
   hidden?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
+export function SaveMeal({
+  oldMeal,
+  hidden = false,
+  open,
+  onOpenChange,
+}: SaveMealProps) {
+  const [openModal, setOpenModal] = useState(false);
+
+  const router = useRouter();
   const form = useForm<MealSchemaT>({
     resolver: zodResolver(mealSchema),
     defaultValues: {
       name: oldMeal?.name || "",
       rating: oldMeal?.rating || 1,
-      price: oldMeal?.price || "",
+      price: oldMeal?.price || 1,
       image: oldMeal?.image || "",
-      restaurant: oldMeal?.restaurant || {
-        name: "",
-        logo: "",
-        isOpen: true,
-      },
+      restaurant: oldMeal?.restaurant
+        ? {
+            isOpen: oldMeal?.restaurant.isOpen || true,
+            logo: oldMeal?.restaurant.logo,
+            name: oldMeal?.restaurant.name,
+          }
+        : {
+            name: "",
+            logo: "",
+            isOpen: true,
+          },
     },
   });
 
+  // Sync internal state with external `open` prop
+  useEffect(() => {
+    if (open !== undefined) {
+      setOpenModal(open);
+    }
+  }, [open]);
+
+  // Notify parent when modal state changes
+  const handleOpenChange = (newOpen: boolean) => {
+    setOpenModal(newOpen);
+    onOpenChange?.(newOpen);
+  };
+
   async function onSubmit(data: MealSchemaT) {
     try {
+      console.log("data", data);
+      let res = null;
       if (oldMeal) {
-        await updateMeal(oldMeal.id, data);
+        res = await updateMeal(oldMeal.id, data);
       } else {
-        await saveMeal(data);
+        res = await saveMeal(data);
       }
-    } finally {
-      form.reset();
+      console.log("first", res);
+      if (res?.success) {
+        handleOpenChange(false);
+        toast.success(`Meal ${oldMeal ? "updated" : "added"} successfully!`);
+        form.reset();
+        router.refresh();
+      } else {
+        toast.error(
+          res?.data.message || "An error occurred. Please try again."
+        );
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("An error occurred. Please try again.");
     }
   }
 
   return (
-    <Dialog {...props}>
+    <Dialog open={openModal} onOpenChange={handleOpenChange}>
       <form>
         {hidden ? null : (
           <DialogTrigger asChild>
@@ -81,7 +126,7 @@ export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
           </DialogTrigger>
         )}
 
-        <DialogContent className="p-10">
+        <DialogContent className="p-5 md:p-8 max-h-[90vh] overflow-y-auto rounded-xl">
           <DialogHeader>
             <DialogTitle className="text-secondary text-center text-lg font-bold">
               Add Meal
@@ -99,6 +144,7 @@ export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
                 required
                 variant="flat"
                 {...form.register("name")}
+                errorMessage={form.formState.errors.name?.message}
               />
             </div>
             <div className="grid gap-2">
@@ -110,7 +156,8 @@ export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
                 max="5"
                 placeholder="1-5"
                 variant="flat"
-                {...form.register("rating")}
+                {...form.register("rating", { valueAsNumber: true })}
+                errorMessage={form.formState.errors.rating?.message}
               />
             </div>
 
@@ -123,7 +170,8 @@ export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
                 min="1"
                 placeholder="e.g. 1000"
                 variant="flat"
-                {...form.register("price")}
+                {...form.register("price", { valueAsNumber: true })}
+                errorMessage={form.formState.errors.price?.message}
               />
             </div>
             <div className="grid gap-2">
@@ -133,6 +181,7 @@ export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
                 placeholder="https://..."
                 variant="flat"
                 {...form.register("image")}
+                errorMessage={form.formState.errors.image?.message}
               />
             </div>
             <div className="grid gap-2">
@@ -142,6 +191,7 @@ export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
                 placeholder="e.g. Burger Palace"
                 variant="flat"
                 {...form.register("restaurant.name")}
+                errorMessage={form.formState.errors.restaurant?.name?.message}
               />
             </div>
             <div className="grid gap-2">
@@ -151,6 +201,7 @@ export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
                 placeholder="https://..."
                 variant="flat"
                 {...form.register("restaurant.logo")}
+                errorMessage={form.formState.errors.restaurant?.logo?.message}
               />
             </div>
             <div className="grid gap-2">
@@ -178,19 +229,15 @@ export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
                   </Select>
                 )}
               />
+              {form.formState.errors.restaurant?.isOpen && (
+                <p className="text-destructive text-sm mt-1">
+                  {form.formState.errors.restaurant?.isOpen?.message}
+                </p>
+              )}
             </div>
           </div>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button
-                disabled={form.formState.isSubmitting}
-                isLoading={form.formState.isSubmitting}
-                color="default"
-                variant="bordered"
-              >
-                Cancel
-              </Button>
-            </DialogClose>
+
+          <DialogFooter className="grid grid-cols-2 gap-4 mt-6">
             <Button
               onClick={() => {
                 form.handleSubmit(onSubmit)();
@@ -200,8 +247,13 @@ export function SaveMeal({ oldMeal, hidden = false, ...props }: SaveMealProps) {
               type="submit"
               className="bg-linear-to-r from-[#FFBA26] to-[#FF9A0E] px-10 text-base font-semibold shadow-[0_20_30px_10px_rgba(255,174,0,0.6)]"
             >
-              Add
+              {oldMeal ? "Save" : "Add"}
             </Button>
+            <DialogClose asChild>
+              <Button color="default" variant="bordered">
+                Cancel
+              </Button>
+            </DialogClose>
           </DialogFooter>
         </DialogContent>
       </form>

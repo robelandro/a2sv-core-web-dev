@@ -1,3 +1,4 @@
+"use client";
 import { Button } from "@/components/themed-ui/button";
 import { Input } from "@/components/themed-ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -5,8 +6,12 @@ import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Handbag, Motorbike, Search } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function HeroSection() {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
   const tabs = [
     { name: "Delivery", value: "delivery", icon: <Motorbike /> },
     { name: "Pickup", value: "pickup", icon: <Handbag /> },
@@ -52,6 +57,14 @@ export default function HeroSection() {
                 type="text"
                 placeholder="What do you like to eat today?"
                 className="text-sm"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    router.push(`?query=${searchQuery}#list-meals`);
+                  }
+                }}
               />
               <Button
                 startContent={<Search />}
@@ -59,6 +72,9 @@ export default function HeroSection() {
                 variant={"flat"}
                 color="secondary"
                 className="bg-linear-to-r from-[#FF7A7A] to-[#F65900] px-10 text-base font-semibold"
+                onClick={() => {
+                  router.push(`?query=${searchQuery}#list-meals`);
+                }}
               >
                 Find Meal
               </Button>

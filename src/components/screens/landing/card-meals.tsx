@@ -4,6 +4,11 @@ import Image from "next/image";
 import MealDropdownMenu from "./meal-dropdown";
 import { cn } from "@/lib/utils";
 import { Star, Tag } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export const CardMeals = ({ meal }: { meal: MealI }) => {
   const isClosed = !meal.restaurant?.isOpen;
@@ -32,13 +37,33 @@ export const CardMeals = ({ meal }: { meal: MealI }) => {
       <div className="flex flex-col gap-2">
         <div className="flex justify-between gap-2">
           <div className="flex gap-2">
-            <Image
-              src={meal.restaurant?.logo || "/logo.svg"}
-              alt={meal.restaurant?.name || "Restaurant Logo"}
-              width={400}
-              height={300}
-              className="w-10 h-10 object-cover rounded-lg"
-            />
+            <div className="w-10 h-10 overflow-hidden">
+              {meal.restaurant?.name ? (
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Image
+                      src={meal.restaurant?.logo || "/logo.svg"}
+                      alt={meal.restaurant?.name || "Restaurant Logo"}
+                      width={400}
+                      height={300}
+                      className="object-cover rounded-lg transition duration-300 hover:scale-110"
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{meal.restaurant?.name}</p>
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <Image
+                  src={meal.restaurant?.logo || "/logo.svg"}
+                  alt={meal.restaurant?.name || "Restaurant Logo"}
+                  width={400}
+                  height={300}
+                  className="object-cover rounded-lg transition duration-300 hover:scale-110"
+                />
+              )}
+            </div>
+
             <div className="flex flex-col">
               <div className="font-semibold text-sm">{meal.name}</div>
               <div className="flex items-center gap-1 text-primary">

@@ -12,29 +12,46 @@ import {
 } from "@/components/ui/dialog";
 import { MealI } from "@/interfaces/meal";
 import { deleteMeal } from "@/services/meal.api";
-import { DialogProps } from "@radix-ui/react-dialog";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-interface DeleteMealProps extends DialogProps {
+interface DeleteMealProps {
   meal: MealI;
   hidden?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function DeleteMeal({
   meal,
   hidden = false,
-  ...props
+  open,
+  onOpenChange,
 }: DeleteMealProps) {
+  const [openModal, setOpenModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+
+  // Sync internal state with external `open` prop
+  useEffect(() => {
+    if (open !== undefined) {
+      setOpenModal(open);
+    }
+  }, [open]);
+
+  // Notify parent when modal state changes
+  const handleOpenChange = (newOpen: boolean) => {
+    setOpenModal(newOpen);
+    onOpenChange?.(newOpen);
+  };
 
   const handleDelete = async () => {
     try {
       setIsLoading(true);
       const res = await deleteMeal(meal.id);
       if (res.success) {
+        handleOpenChange(false);
         toast.success("Meal deleted successfully");
         router.refresh();
       } else {
@@ -42,13 +59,15 @@ export function DeleteMeal({
       }
     } catch (error) {
       console.error(error);
+      toast.error("Unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
   };
+
   return (
-    <Dialog {...props}>
-      {hidden ? null : (
+    <Dialog open={openModal} onOpenChange={handleOpenChange}>
+      {!hidden && (
         <DialogTrigger asChild>
           <button className="px-2 md:px-5 font-semibold text-red-500">
             Delete
@@ -66,25 +85,25 @@ export function DeleteMeal({
             reversed.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="flex justify-center gap-4 mt-6">
-          <DialogClose asChild>
-            <Button
-              color="default"
-              variant="bordered"
-              className="px-6 text-base font-medium border-black text-black"
-            >
-              Cancel
-            </Button>
-          </DialogClose>
+        <DialogFooter className="grid grid-cols-2 gap-4 mt-6">
           <Button
             disabled={isLoading}
             isLoading={isLoading}
             onClick={handleDelete}
             type="submit"
-            className="bg-linear-to-r from-[#FFBA26] to-[#FF9A0E] px-6 text-base font-semibold text-white shadow-[0_0_30px_10px_rgba(255,174,0,0.6)] hover:brightness-110"
+            className="bg-linear-to-r from-[#FFBA26] to-[#FF9A0E] text-base font-semibold text-white py-3 shadow-[0_0_30px_10px_rgba(255,174,0,0.6)] hover:brightness-110"
           >
             Yes
           </Button>
+          <DialogClose asChild>
+            <Button
+              color="default"
+              variant="bordered"
+              className="text-base font-medium border-black text-black py-3"
+            >
+              Cancel
+            </Button>
+          </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

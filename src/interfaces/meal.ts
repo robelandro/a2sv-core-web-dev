@@ -4,7 +4,7 @@ export interface MealI {
   name: string;
   image: string;
   rating: number;
-  price: string;
+  price: number;
   restaurant?: RestaurantI;
 }
 

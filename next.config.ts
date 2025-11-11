@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "**", // TODO: need to be more restrictive in production
       },
+      {
+        protocol: "http",
+        hostname: "**", // TODO: need to be more restrictive in production
+      },
     ],
   },
 };
