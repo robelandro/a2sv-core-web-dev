@@ -37,9 +37,9 @@ const radiusClasses: Record<InputRadius, string> = {
 };
 
 const variantClasses: Record<InputVariant, string> = {
-  flat: "bg-muted/30 border-transparent hover:bg-muted/40 focus-within:ring-2 focus-within:ring-offset-0",
+  flat: "bg-muted/80 border-transparent hover:bg-muted focus-within:ring-2 focus-within:ring-offset-0",
   faded:
-    "bg-muted/20 border border-muted-foreground/20 hover:bg-muted/30 focus-within:ring-2 focus-within:ring-offset-0",
+    "bg-muted/40 border border-muted-foreground/30 hover:bg-muted/50 focus-within:ring-2 focus-within:ring-offset-0",
   bordered:
     "border border-input bg-transparent focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30",
   underlined:
@@ -105,7 +105,7 @@ function Input({
       {variant === "underlined" && (
         <span
           className={cn(
-            "absolute bottom-0 left-0 w-0 h-[2px] bg-current transition-all duration-300 ease-out",
+            "absolute bottom-0 left-0 w-0 h-0.5 bg-current transition-all duration-300 ease-out",
             "focus-within:w-full",
             color === "primary" && "bg-primary",
             color === "secondary" && "bg-secondary",

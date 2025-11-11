@@ -42,7 +42,7 @@ export default function HeroSection() {
               </Tabs>
             </CardHeader>
             <Separator className="text-slate-300 shadow-sm" />
-            <CardContent className="mt-2 flex flex-row gap-2 px-8">
+            <CardContent className="mt-2 flex flex-col md:flex-row gap-2 px-8">
               <Input
                 startContent={
                   <Search className="h-5 w-5 text-muted-foreground" />

@@ -1,13 +1,15 @@
 export interface MealI {
+  id: string;
   createdAt: string;
   name: string;
-  avatar: string;
-  rating: number;
-  open: boolean;
-  logo: string;
-  price: string;
-  id: string;
-  restaurantName: string;
   image: string;
-  status: string;
+  rating: number;
+  price: string;
+  restaurant?: RestaurantI;
+}
+
+export interface RestaurantI {
+  name: string;
+  logo: string;
+  isOpen: boolean;
 }

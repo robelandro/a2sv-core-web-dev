@@ -11,21 +11,51 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { MealI } from "@/interfaces/meal";
-import { Delete } from "lucide-react";
+import { deleteMeal } from "@/services/meal.api";
+import { DialogProps } from "@radix-ui/react-dialog";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
 
-export function DeleteMeal({ oldMeal }: { oldMeal: MealI }) {
+interface DeleteMealProps extends DialogProps {
+  meal: MealI;
+  hidden?: boolean;
+}
+
+export function DeleteMeal({
+  meal,
+  hidden = false,
+  ...props
+}: DeleteMealProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+
+  const handleDelete = async () => {
+    try {
+      setIsLoading(true);
+      const res = await deleteMeal(meal.id);
+      if (res.success) {
+        toast.success("Meal deleted successfully");
+        router.refresh();
+      } else {
+        toast.error("Error deleting meal");
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          size="md"
-          variant="flat"
-          color="secondary"
-          className="bg-linear-to-r from-[#FFBA26] to-[#FF9A0E] text-base font-semibold shadow-[0_0_30px_10px_rgba(255,174,0,0.6)]"
-        >
-          <Delete />
-        </Button>
-      </DialogTrigger>
+    <Dialog {...props}>
+      {hidden ? null : (
+        <DialogTrigger asChild>
+          <button className="px-2 md:px-5 font-semibold text-red-500">
+            Delete
+          </button>
+        </DialogTrigger>
+      )}
+
       <DialogContent className="p-8 text-center">
         <DialogHeader>
           <DialogTitle className="text-secondary text-lg font-bold">
@@ -47,6 +77,9 @@ export function DeleteMeal({ oldMeal }: { oldMeal: MealI }) {
             </Button>
           </DialogClose>
           <Button
+            disabled={isLoading}
+            isLoading={isLoading}
+            onClick={handleDelete}
             type="submit"
             className="bg-linear-to-r from-[#FFBA26] to-[#FF9A0E] px-6 text-base font-semibold text-white shadow-[0_0_30px_10px_rgba(255,174,0,0.6)] hover:brightness-110"
           >

@@ -1,12 +1,17 @@
 import { z } from "zod";
 
 export const mealSchema = z.object({
-  createdAt: z.iso.datetime(),
-  name: z.string(),
-  avatar: z.url(),
-  rating: z.string(),
-  open: z.boolean(),
-  logo: z.url(),
+  name: z.string().nonempty({ message: "Food Name is required" }),
+  image: z.url({ message: "Invalid URL for Food Image" }),
+  rating: z.number().min(1).max(5),
+  price: z.string().nonempty({ message: "Price is required" }),
+  restaurant: z.optional(
+    z.object({
+      name: z.string().nonempty({ message: "Restaurant Name is required" }),
+      logo: z.url({ message: "Invalid URL for Restaurant Logo" }),
+      isOpen: z.boolean(),
+    })
+  ),
 });
 
 export type MealSchemaT = z.infer<typeof mealSchema>;

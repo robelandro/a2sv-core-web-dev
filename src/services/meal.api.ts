@@ -23,7 +23,7 @@ export const saveMeal = async (
 };
 
 export const updateMeal = async (
-  id: number,
+  id: number | string,
   data: MealSchemaT
 ): Promise<ActionResponse<MealI>> => {
   try {
@@ -53,12 +53,16 @@ export const getMeals = async (
   }
 };
 
-export const deleteMeal = async (id: number) => {
+export const deleteMeal = async (id: number | string) => {
   try {
     const res = await fetch(`${API_URL}/Food/${id}`, {
       method: "DELETE",
     });
-    return await handleResponse(res);
+    if (res.ok) {
+      return { success: true };
+    } else {
+      return { success: false, message: "Failed to delete meal" };
+    }
   } catch (error) {
     return defaultErrorHandler(error);
   }

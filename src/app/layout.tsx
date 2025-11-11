@@ -2,6 +2,8 @@ import type React from "react";
 import type { Metadata } from "next";
 import "./globals.css";
 import { Source_Code_Pro } from "next/font/google";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { Toaster } from "@/components/ui/sonner";
 
 const sourceCodePro = Source_Code_Pro({
   subsets: ["latin"],
@@ -21,7 +23,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${sourceCodePro.className} antialiased`}>
-        {children}
+        <main>
+          <Toaster position="top-right" />
+          <NuqsAdapter>{children}</NuqsAdapter>
+        </main>
       </body>
     </html>
   );
