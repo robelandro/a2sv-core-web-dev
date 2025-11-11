@@ -82,14 +82,12 @@ export function SaveMeal({
 
   async function onSubmit(data: MealSchemaT) {
     try {
-      console.log("data", data);
       let res = null;
       if (oldMeal) {
         res = await updateMeal(oldMeal.id, data);
       } else {
         res = await saveMeal(data);
       }
-      console.log("first", res);
       if (res?.success) {
         handleOpenChange(false);
         toast.success(`Meal ${oldMeal ? "updated" : "added"} successfully!`);

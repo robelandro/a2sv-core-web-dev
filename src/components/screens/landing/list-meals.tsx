@@ -26,7 +26,6 @@ export const ListMeals = ({ mealsData }: { mealsData: MealI[] }) => {
     return [...mealsData].sort((a, b) => {
       const ta = new Date(a.createdAt).getTime();
       const tb = new Date(b.createdAt).getTime();
-      console.log(ta, tb);
       return tb - ta;
     });
   }, [mealsData]);
@@ -109,6 +108,7 @@ export const ListMeals = ({ mealsData }: { mealsData: MealI[] }) => {
           {canShowMore && (
             <div className="flex justify-center mb-10">
               <Button
+                id="food-show-more"
                 onClick={handleShowMore}
                 className="px-6 text-base font-semibold"
                 variant="default"
