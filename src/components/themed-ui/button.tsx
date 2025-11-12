@@ -122,7 +122,7 @@ export function Button({
       className={cn(
         buttonVariants({ variant, color, size, radius }),
         className,
-        "focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]"
+        "focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97] hover:cursor-pointer"
       )}
       {...props}
     >
