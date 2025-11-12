@@ -10,8 +10,10 @@ export default async function LandingPage() {
   if (!res.success) {
     throw new Error("Failed to fetch meals data");
   }
+  console.log(res);
 
   const mealsData = res.data.filter((meal) => meal.image && meal.name);
+  console.log(mealsData);
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
