@@ -46,7 +46,7 @@ export const getMeals = async (
   try {
     const res = await fetch(`${API_URL}/Food${name ? `?name=${name}` : ""}`, {
       method: "GET",
-      next: { revalidate: 0 },
+      cache: "no-cache",
     });
     return await handleResponse(res);
   } catch (error) {
