@@ -74,4 +74,6 @@ Notes:
 
 ## 👩‍💻 Author
 
-[Nftalem Arega](https://www.linkedin.com/in/nftalemarega)  
+[Nftalem Arega](https://www.linkedin.com/in/nftalem-arega)  
+
+
